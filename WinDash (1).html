@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WinDash Pro | Elite Gaming</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --winzo-purple: #1a0533;
+            --gold: #ffcc00;
+            --success: #00c853;
+            --error: #ff4757;
+            --bg-dark: #0f021f;
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: white;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            position: relative;
+            background: radial-gradient(circle at top, #3e065f 0%, #0f021f 100%);
+            transform: translateZ(0);
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            padding: 2rem;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            will-change: transform, opacity;
+        }
+
+        .active { display: flex; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(25px);
+            border-radius: 32px;
+            padding: 2rem;
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 1.2rem;
+            border-radius: 18px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.4);
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1.2rem;
+            border-radius: 18px;
+            border: none;
+            background: linear-gradient(135deg, #ff8c00, #ff0080);
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 0, 128, 0.3);
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 0; width: 100%;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 2, 31, 0.8);
+            z-index: 100;
+        }
+
+        .wallet-pill {
+            background: #000;
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            border: 1px solid var(--gold);
+            font-weight: 600;
+        }
+
+        /* UPI Selection Styling */
+        .upi-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .upi-btn {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .upi-btn.selected {
+            border-color: var(--gold);
+            background: rgba(255, 204, 0, 0.1);
+        }
+
+        .upi-btn img {
+            width: 30px;
+            height: 30px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+        }
+
+        .error-text {
+            color: var(--error);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: -0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="header" class="top-bar" style="display: none;">
+        <span style="font-weight: 800; color: var(--gold);">WINDASH PRO</span>
+        <div class="wallet-pill">🪙 <span id="balance">0</span></div>
+    </div>
+
+    <div id="scrLogin" class="screen active">
+        <h1 style="font-size: 3.5rem; font-weight: 800;">WinDash</h1>
+        <p style="opacity: 0.6; margin-bottom: 2rem;">India's Pro Arena</p>
+        <div class="glass-panel">
+            <input type="number" id="phone" placeholder="Mobile Number">
+            <button class="btn-primary" onclick="nav('scrLogin', 'scrPass')">CONTINUE</button>
+        </div>
+    </div>
+
+    <div id="scrPass" class="screen">
+        <div class="glass-panel">
+            <h2>Security PIN</h2>
+            <input type="password" id="passInput" placeholder="Enter PIN">
+            <button class="btn-primary" onclick="checkPin()">UNLOCK</button>
+        </div>
+    </div>
+
+    <div id="scrName" class="screen">
+        <div class="glass-panel">
+            <h2>Your Name</h2>
+            <input type="text" id="uName" placeholder="Enter Name">
+            <button class="btn-primary" onclick="nav('scrName', 'scrAge')">NEXT</button>
+        </div>
+    </div>
+
+    <div id="scrAge" class="screen">
+        <div class="glass-panel">
+            <h2>Your Age</h2>
+            <input type="number" id="uAge" placeholder="Enter Age">
+            <button class="btn-primary" onclick="startApp()">START</button>
+        </div>
+    </div>
+
+    <div id="scrDash" class="screen" style="justify-content: flex-start; padding-top: 7rem;">
+        <div style="width: 100%; text-align: left; margin-bottom: 2rem;">
+            <h2 id="greetName">Hi!</h2>
+            <p style="opacity: 0.5;">Earn real cash daily</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.05); width: 100%; border-radius: 25px; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.1);">
+            <div><h3 style="color: var(--gold);">MATH PRO</h3><p style="font-size: 0.8rem;">Entry 20 | Win 50</p></div>
+            <button class="btn-primary" style="width: auto; padding: 0.8rem 1.5rem;" onclick="verifyGameEntry()">PLAY</button>
+        </div>
+        <button class="btn-primary" style="margin-top: auto; background: var(--success);" onclick="nav('scrDash', 'scrPay')">ADD COINS</button>
+    </div>
+
+    <div id="scrPay" class="screen">
+        <div class="glass-panel">
+            <h2 style="color: var(--gold);">Add Cash</h2>
+            <p style="margin: 0.5rem 0; opacity: 0.8;">₹100 = 1000 Coins</p>
+            
+            <button class="btn-primary" onclick="triggerUPIIntent()">PAY ₹100 NOW</button>
+            
+            <div id="paymentDetails" style="display:none; margin-top: 1.5rem;">
+                <p style="font-size: 0.85rem; font-weight: 600; margin-bottom: 10px;">Select App used for Payment:</p>
+                <div class="upi-options">
+                    <div class="upi-btn" id="btnPhonePe" onclick="selectUPI('PhonePe')">
+                        <img src="https://img.icons8.com/color/48/phone-pe.png" alt="PP">PhonePe
+                    </div>
+                    <div class="upi-btn" id="btnGPay" onclick="selectUPI('GPay')">
+                        <img src="https://img.icons8.com/color/48/google-pay.png" alt="GP">GPay
+                    </div>
+                    <div class="upi-btn" id="btnPaytm" onclick="selectUPI('Paytm')">
+                        <img src="https://img.icons8.com/color/48/paytm.png" alt="PT">Paytm
+                    </div>
+                </div>
+
+                <input type="text" id="txnIdInput" placeholder="Enter Transaction ID">
+                <p id="txError" class="error-text">Invalid ID format</p>
+                <button class="btn-primary" style="background: var(--success);" onclick="processValidation()">VERIFY & CREDIT</button>
+            </div>
+            <p style="margin-top: 1rem; opacity: 0.4;" onclick="nav('scrPay', 'scrDash')">Cancel</p>
+        </div>
+    </div>
+
+    <div id="scrGame" class="screen">
+        <div class="glass-panel">
+            <h1 id="mathQ" style="font-size: 4rem; margin: 1rem 0;">...</h1>
+            <input type="number" id="mathA" placeholder="Answer">
+            <button class="btn-primary" onclick="checkMath()">SUBMIT</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let wallet = 0;
+    let selectedApp = "";
+    let mathTarget = 0;
+
+    function nav(from, to) {
+        gsap.to(`#${from}`, { duration: 0.3, opacity: 0, scale: 0.9, display: 'none' });
+        gsap.fromTo(`#${to}`, { opacity: 0, scale: 1.1, display: 'none' }, { duration: 0.3, opacity: 1, scale: 1, display: 'flex' });
+    }
+
+    function checkPin() {
+        if(document.getElementById('passInput').value === "0101") nav('scrPass', 'scrName');
+        else alert("Wrong PIN");
+    }
+
+    function startApp() {
+        document.getElementById('greetName').innerText = "Hi, " + (document.getElementById('uName').value || "Pro") + "!";
+        document.getElementById('header').style.display = 'flex';
+        nav('scrAge', 'scrDash');
+    }
+
+    function triggerUPIIntent() {
+        window.location.href = "upi://pay?pa=6204254127@axl&pn=WinDashPro&am=100&cu=INR";
+        document.getElementById('paymentDetails').style.display = 'block';
+        gsap.from('#paymentDetails', {y: 20, opacity: 0});
+    }
+
+    function selectUPI(app) {
+        selectedApp = app;
+        document.querySelectorAll('.upi-btn').forEach(btn => btn.classList.remove('selected'));
+        document.getElementById('btn' + app).classList.add('selected');
+        document.getElementById('txnIdInput').placeholder = (app === "PhonePe") ? "Enter 23-digit ID" : "Enter 12-digit ID";
+    }
+
+    function processValidation() {
+        const val = document.getElementById('txnIdInput').value.trim();
+        const err = document.getElementById('txError');
+        let isValid = false;
+
+        if (!selectedApp) {
+            alert("Please select the UPI app you used.");
+            return;
+        }
+
+        if (selectedApp === "PhonePe") {
+            // Validation: Exactly 23 characters
+            if (val.length === 23) isValid = true;
+            else err.innerText = "PhonePe ID must be 23 characters!";
+        } else {
+            // Validation for GPay and Paytm: Exactly 12 digits
+            const isTwelveDigits = /^\d{12}$/.test(val);
+            if (isTwelveDigits) isValid = true;
+            else err.innerText = (selectedApp) + " ID must be 12 digits!";
+        }
+
+        if (isValid) {
+            wallet += 1000;
+            document.getElementById('balance').innerText = wallet;
+            alert("Payment Verified! 1000 Coins added.");
+            document.getElementById('txnIdInput').value = "";
+            document.getElementById('paymentDetails').style.display = 'none';
+            nav('scrPay', 'scrDash');
+        } else {
+            err.style.display = 'block';
+            gsap.fromTo('#txnIdInput', {x: -10}, {x: 10, duration: 0.05, repeat: 5, yoyo: true});
+        }
+    }
+
+    function verifyGameEntry() {
+        if(wallet < 100) {
+            alert("Need 100 coins to access game!");
+            nav('scrDash', 'scrPay');
+        } else {
+            wallet -= 20;
+            document.getElementById('balance').innerText = wallet;
+            const n1 = Math.floor(Math.random() * 50);
+            const n2 = Math.floor(Math.random() * 50);
+            mathTarget = n1 + n2;
+            document.getElementById('mathQ').innerText = `${n1} + ${n2}`;
+            nav('scrDash', 'scrGame');
+        }
+    }
+
+    function checkMath() {
+        if(parseInt(document.getElementById('mathA').value) === mathTarget) {
+            wallet += 50;
+            alert("Won 50 Coins!");
+        } else alert("Wrong!");
+        document.getElementById('balance').innerText = wallet;
+        document.getElementById('mathA').value = "";
+        nav('scrGame', 'scrDash');
+    }
+</script>
+
+</body>
+</html>
